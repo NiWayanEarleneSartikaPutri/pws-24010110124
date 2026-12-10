@@ -1,58 +1,136 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+Web Service Wilayah Indonesia
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Nama: Ni Wayan Earlene Sartika Putri
+NIM: 24010110124
+Framework: Laravel 13
+Database: MySQL
 
-## About Laravel
+1. Deskripsi Proyek
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Proyek ini merupakan Web Service berbasis REST API menggunakan Laravel 13 untuk mengelola data wilayah Indonesia, meliputi Provinsi, Kota, dan Kecamatan (District).
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+API menyediakan operasi CRUD (Create, Read, Update, Delete) serta relasi antarwilayah.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+2. Perhitungan Provinsi
 
-## Learning Laravel
+Penentuan provinsi berdasarkan dua digit terakhir NIM ditambah satu.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- NIM: 24010110124
+- Dua digit terakhir: 24
+- Perhitungan: 24 + 1 = 25
+- Provinsi: Sulawesi Utara
+- Kode Provinsi: SULUT
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+3. Struktur Data
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+Province
 
-## Agentic Development
+- id
+- code
+- name
+- created_at
+- updated_at
+- deleted_at
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+City
 
-```bash
-composer require laravel/boost --dev
+- id
+- province_id
+- code
+- name
+- created_at
+- updated_at
+- deleted_at
 
-php artisan boost:install
-```
+District
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+- id
+- city_id
+- code
+- name
+- created_at
+- updated_at
+- deleted_at
 
-## Contributing
+4. Daftar Endpoint API
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Base URL: "http://127.0.0.1:8000/api"
 
-## Code of Conduct
+Province
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Method| Endpoint
+GET| /provinces
+POST| /provinces
+GET| /provinces/{id}
+PUT/PATCH| /provinces/{id}
+DELETE| /provinces/{id}
 
-## Security Vulnerabilities
+City
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Method| Endpoint
+GET| /cities
+POST| /cities
+GET| /cities/{id}
+PUT/PATCH| /cities/{id}
+DELETE| /cities/{id}
+GET| /provinces/{id}/cities
 
-## License
+District
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Method| Endpoint
+GET| /districts
+POST| /districts
+GET| /districts/{id}
+PUT/PATCH| /districts/{id}
+DELETE| /districts/{id}
+GET| /cities/{id}/districts
+
+5. Fitur
+
+- CRUD data Province, City, dan District.
+- Relasi antarwilayah.
+- Validasi input menggunakan Form Request.
+- API Resource untuk format JSON.
+- Pagination dengan batas 10 data.
+- Soft Delete.
+- Penanganan HTTP error 404, 409, dan 422.
+
+6. Instalasi dan Menjalankan Proyek
+
+1. Clone repository:
+   
+   "git clone https://github.com/NiWayanEarleneSartikaPutri/pws-24010110124.git"
+
+2. Masuk ke folder proyek:
+   
+   "cd pws-24010110124"
+
+3. Install dependency:
+   
+   "composer install"
+
+4. Salin file konfigurasi:
+   
+   "copy .env.example .env"
+
+5. Buat application key:
+   
+   "php artisan key:generate"
+
+6. Atur konfigurasi database pada file ".env" dengan nama database "webservice-laravel".
+
+7. Jalankan migration dan seeder:
+   
+   "php artisan migrate --seed"
+
+8. Jalankan server:
+   
+   "php artisan serve"
+
+7. Pengujian API
+
+Pengujian endpoint dilakukan menggunakan Postman dengan metode GET, POST, PUT, PATCH, dan DELETE.
+
+8. Repository
+
+GitHub: https://github.com/NiWayanEarleneSartikaPutri/pws-24010110124
