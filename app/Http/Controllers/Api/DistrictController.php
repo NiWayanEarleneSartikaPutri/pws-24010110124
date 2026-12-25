@@ -41,8 +41,10 @@ class DistrictController extends Controller
         return new DistrictResource($district->load('city'));
     }
 
-    public function update(DistrictRequest $request, District $district)
-    {
+    public function update(
+        DistrictRequest $request,
+        District $district
+    ) {
         $district->update($request->validated());
 
         return new DistrictResource($district->load('city'));
@@ -53,5 +55,21 @@ class DistrictController extends Controller
         $district->delete();
 
         return response()->noContent();
+    }
+
+    public function restore(int $id)
+    {
+        $district = District::onlyTrashed()->findOrFail($id);
+
+        $city = City::withTrashed()
+            ->find($district->city_id);
+
+        if (!$city || $city->trashed()) {
+            abort(409, 'City is deleted.');
+        }
+
+        $district->restore();
+
+        return new DistrictResource($district->load('city'));
     }
 }

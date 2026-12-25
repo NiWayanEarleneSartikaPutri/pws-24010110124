@@ -1,21 +1,68 @@
 <?php
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ProvinceController;
 use App\Http\Controllers\Api\CityController;
 use App\Http\Controllers\Api\DistrictController;
+use Illuminate\Support\Facades\Route;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+Route::prefix('auth')->group(function () {
 
-Route::apiResource('provinces', ProvinceController::class);
+    Route::post('login', [AuthController::class, 'login'])
+        ->middleware('throttle:5,1');
 
-Route::apiResource('cities', CityController::class);
+    Route::post('refresh', [AuthController::class, 'refresh']);
 
-Route::get('/provinces/{province}/cities', [CityController::class, 'byProvince']);
+    Route::middleware('auth:api')->group(function () {
 
-Route::apiResource('districts', DistrictController::class);
+        Route::get('me', [AuthController::class, 'me']);
 
-Route::get('/cities/{city}/districts', [DistrictController::class, 'byCity']);
+        Route::post('logout', [AuthController::class, 'logout']);
+
+    });
+});
+
+Route::middleware('auth:api')->group(function () {
+
+    Route::apiResource('provinces', ProvinceController::class)
+        ->only(['index', 'show']);
+
+    Route::apiResource('provinces', ProvinceController::class)
+        ->except(['index', 'show'])
+        ->middleware('can:manage-provinces');
+
+    Route::apiResource('cities', CityController::class)
+        ->only(['index', 'show']);
+
+    Route::apiResource('cities', CityController::class)
+        ->except(['index', 'show'])
+        ->middleware('can:manage-regions');
+
+    Route::get(
+        'provinces/{province}/cities',
+        [CityController::class, 'byProvince']
+    );
+
+    Route::post(
+        'cities/{id}/restore',
+        [CityController::class, 'restore']
+    )->middleware('can:restore-regions');
+
+    Route::apiResource('districts', DistrictController::class)
+        ->only(['index', 'show']);
+
+    Route::apiResource('districts', DistrictController::class)
+        ->except(['index', 'show'])
+        ->middleware('can:manage-regions');
+
+    Route::get(
+        'cities/{city}/districts',
+        [DistrictController::class, 'byCity']
+    );
+
+    Route::post(
+        'districts/{id}/restore',
+        [DistrictController::class, 'restore']
+    )->middleware('can:restore-regions');
+
+});

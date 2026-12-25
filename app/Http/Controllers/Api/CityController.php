@@ -10,19 +10,15 @@ use App\Http\Requests\CityRequest;
 
 class CityController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
         return CityResource::collection(
-            City::with('province')->orderBy('code')->paginate(10)
+            City::with('province')
+                ->orderBy('code')
+                ->paginate(10)
         );
     }
 
-    /**
-     * Display cities by province.
-     */
     public function byProvince(Province $province)
     {
         return CityResource::collection(
@@ -33,9 +29,6 @@ class CityController extends Controller
         );
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(CityRequest $request)
     {
         $city = City::create($request->validated());
@@ -43,17 +36,11 @@ class CityController extends Controller
         return new CityResource($city->load('province'));
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(City $city)
     {
         return new CityResource($city->load('province'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(CityRequest $request, City $city)
     {
         $city->update($request->validated());
@@ -61,17 +48,30 @@ class CityController extends Controller
         return new CityResource($city->load('province'));
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(City $city)
     {
-    if ($city->districts()->exists()) {
-        abort(409, 'City still has districts.');
+        if ($city->districts()->exists()) {
+            abort(409, 'City still has districts.');
+        }
+
+        $city->delete();
+
+        return response()->noContent();
     }
 
-    $city->delete();
+    public function restore(int $id)
+    {
+        $city = City::onlyTrashed()->findOrFail($id);
 
-    return response()->noContent();
+        $province = Province::withTrashed()
+            ->find($city->province_id);
+
+        if (!$province || $province->trashed()) {
+            abort(409, 'Province is deleted.');
+        }
+
+        $city->restore();
+
+        return new CityResource($city->load('province'));
     }
 }
